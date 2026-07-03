@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CDM 2026 — Phase finale</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pitch-dark: #0B1F14;
+    --pitch-mid: #123321;
+    --pitch-line: #1E4A2E;
+    --ticket: #F2EFE4;
+    --ticket-shadow: #d8d3c2;
+    --ink: #14201A;
+    --ink-soft: #4B5A50;
+    --gold: #D4A843;
+    --gold-soft: #E8C97A;
+    --live-red: #C1443B;
+    --live-green: #4CAF6D;
+  }
+
+  *{box-sizing:border-box;}
+
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 50% 0%, var(--pitch-mid) 0%, var(--pitch-dark) 55%),
+      repeating-linear-gradient(90deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 1px, transparent 1px, transparent 80px);
+    color: var(--ticket);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    padding-bottom: 80px;
+  }
+
+  /* ---------- HEADER ---------- */
+  header{
+    padding: 56px 24px 32px;
+    text-align:center;
+    border-bottom: 1px solid var(--pitch-line);
+    position:relative;
+  }
+  .eyebrow{
+    font-family:'Space Mono', monospace;
+    letter-spacing: 0.35em;
+    font-size: 11px;
+    color: var(--gold-soft);
+    text-transform:uppercase;
+    margin-bottom: 14px;
+  }
+  h1{
+    font-family:'Anton', sans-serif;
+    font-weight:400;
+    font-size: clamp(38px, 7vw, 78px);
+    letter-spacing: 0.01em;
+    margin: 0;
+    line-height: 0.95;
+    background: linear-gradient(180deg, #ffffff 0%, var(--gold-soft) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  header p{
+    margin: 14px auto 0;
+    max-width: 520px;
+    color: #A8BBAE;
+    font-size: 14.5px;
+    line-height: 1.5;
+  }
+
+  .controls{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:14px;
+    margin-top: 26px;
+    flex-wrap:wrap;
+  }
+  #refreshBtn{
+    font-family:'Space Mono', monospace;
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold-soft);
+    padding: 10px 22px;
+    border-radius: 999px;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor:pointer;
+    transition: all .2s ease;
+  }
+  #refreshBtn:hover{ background: var(--gold); color: var(--pitch-dark); }
+  #refreshBtn:disabled{ opacity:.5; cursor:default; }
+  #lastUpdate{
+    font-family:'Space Mono', monospace;
+    font-size: 11px;
+    color:#7C9184;
+  }
+
+  /* ---------- LIVE TICKER ---------- */
+  #ticker-wrap{
+    overflow:hidden;
+    background: var(--live-red);
+    border-top: 1px solid rgba(255,255,255,0.15);
+    border-bottom: 1px solid rgba(255,255,255,0.15);
+    display:none;
+  }
+  #ticker-wrap.active{ display:block; }
+  #ticker{
+    display:flex;
+    white-space:nowrap;
+    animation: scroll-left 28s linear infinite;
+    padding: 9px 0;
+  }
+  #ticker span{
+    font-family:'Space Mono', monospace;
+    font-size: 12.5px;
+    font-weight:700;
+    color: #fff;
+    padding: 0 28px;
+    letter-spacing: 0.03em;
+  }
+  @keyframes scroll-left{
+    0%{ transform: translateX(0); }
+    100%{ transform: translateX(-50%); }
+  }
+
+  /* ---------- MAIN ---------- */
+  main{ max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+
+  .stage{ margin-top: 56px; }
+  .stage-header{
+    display:flex;
+    align-items:center;
+    gap: 16px;
+    margin-bottom: 26px;
+  }
+  .stage-header .num{
+    font-family:'Anton', sans-serif;
+    font-size: 15px;
+    color: var(--pitch-dark);
+    background: var(--gold);
+    width: 34px; height:34px;
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+  }
+  .stage-header h2{
+    font-family:'Anton', sans-serif;
+    font-weight:400;
+    font-size: clamp(20px, 3vw, 28px);
+    margin:0;
+    letter-spacing: 0.02em;
+  }
+  .stage-header .line{
+    flex:1;
+    height:1px;
+    background: linear-gradient(90deg, var(--pitch-line), transparent);
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 18px;
+  }
+
+  /* ---------- MATCH CARD (ticket style) ---------- */
+  .ticket{
+    background: var(--ticket);
+    color: var(--ink);
+    border-radius: 14px;
+    position:relative;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.35);
+    overflow:hidden;
+  }
+  .ticket::before, .ticket::after{
+    content:"";
+    position:absolute;
+    width:20px; height:20px;
+    background: var(--pitch-dark);
+    border-radius:50%;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  .ticket::before{ left:-10px; }
+  .ticket::after{ right:-10px; }
+
+  .ticket-top{
+    padding: 16px 20px 12px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+
+  .team-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+  }
+  .team{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    min-width:0;
+  }
+  .team img{
+    width:26px; height:26px;
+    object-fit:contain;
+    flex-shrink:0;
+  }
+  .team-name{
+    font-weight:600;
+    font-size: 14.5px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .team-name.winner{ color: var(--live-red); font-weight:700; }
+
+  .score{
+    font-family:'Space Mono', monospace;
+    font-weight:700;
+    font-size: 20px;
+    flex-shrink:0;
+    min-width: 24px;
+    text-align:right;
+  }
+
+  .divider-dashed{
+    border-top: 1.5px dashed var(--ticket-shadow);
+    margin: 2px 0;
+  }
+
+  .ticket-bottom{
+    padding: 10px 20px 16px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap: 10px;
+    flex-wrap:wrap;
+  }
+
+  .status-badge{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    font-family:'Space Mono', monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    text-transform:uppercase;
+    font-weight:700;
+  }
+  .dot{ width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+  .dot.live{ background: var(--live-red); animation: pulse 1.2s infinite; }
+  .dot.finished{ background: var(--ink-soft); }
+  .dot.scheduled{ background: var(--gold); }
+  @keyframes pulse{
+    0%,100%{ opacity:1; } 50%{ opacity:.3; }
+  }
+  .status-badge.live{ color: var(--live-red); }
+  .status-badge.finished{ color: var(--ink-soft); }
+  .status-badge.scheduled{ color: #A7791E; }
+
+  .match-meta{
+    font-size: 10.5px;
+    color: var(--ink-soft);
+    text-align:right;
+  }
+
+  .extra-note{
+    font-family:'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--ink-soft);
+    padding: 0 20px 12px;
+    margin-top:-6px;
+  }
+
+  .empty-state{
+    font-family:'Space Mono', monospace;
+    font-size: 13px;
+    color: #7C9184;
+    text-align:center;
+    padding: 40px 20px;
+  }
+
+  footer{
+    text-align:center;
+    margin-top: 70px;
+    padding: 24px;
+    font-family:'Space Mono', monospace;
+    font-size: 10.5px;
+    color: #5C7364;
+    border-top: 1px solid var(--pitch-line);
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    #ticker{ animation: none; }
+    .dot.live{ animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">FIFA · USA · MEXIQUE · CANADA</div>
+  <h1>COUPE DU MONDE 2026</h1>
+  <p>Suivi automatique de la phase finale — 16es, 8es, quarts, demies, petite finale et finale, mis à jour directement depuis les résultats officiels.</p>
+  <div class="controls">
+    <button id="refreshBtn">↻ Actualiser</button>
+    <span id="lastUpdate">—</span>
+  </div>
+</header>
+
+<div id="ticker-wrap">
+  <div id="ticker"></div>
+</div>
+
+<main id="main">
+  <div class="empty-state" id="loadingMsg">Chargement des matchs…</div>
+</main>
+
+<footer>
+  Données fournies par API-Football · Rafraîchissement automatique toutes les 5 minutes
+</footer>
+
+<script>
+const API_KEY = "4f384b5bd2f9e7f4a1407793b0edf40c";
+const TARGET_URL = "https://v3.football.api-sports.io/fixtures?league=1&season=2026";
+// L'API d'API-Football ne peut pas être appelée directement depuis un navigateur (CORS).
+// On passe par un proxy gratuit qui relaie la requête et transmet l'en-tête d'authentification.
+const API_URL = "https://corsproxy.io/?url=" + encodeURIComponent(TARGET_URL) +
+                 "&reqHeaders=x-apisports-key:" + API_KEY;
+const CACHE_KEY = "cdm2026_fixtures_cache";
+const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
+
+// Ordre d'affichage des rounds de phase finale (les noms tels que renvoyés par l'API)
+const STAGE_ORDER = [
+  "Round of 32",
+  "Round of 16",
+  "Quarter-finals",
+  "Semi-finals",
+  "3rd Place Final",
+  "Final"
+];
+const STAGE_LABELS = {
+  "Round of 32": "16es de finale",
+  "Round of 16": "8es de finale",
+  "Quarter-finals": "Quarts de finale",
+  "Semi-finals": "Demi-finales",
+  "3rd Place Final": "Petite finale",
+  "Final": "Finale"
+};
+
+const LIVE_STATUSES = ["1H","HT","2H","ET","BT","P","LIVE","INT"];
+const FINISHED_STATUSES = ["FT","AET","PEN"];
+
+function formatDateTime(iso){
+  const d = new Date(iso);
+  return d.toLocaleString('fr-FR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' });
+}
+
+function statusInfo(fixture){
+  const short = fixture.fixture.status.short;
+  if (LIVE_STATUSES.includes(short)){
+    return { cls: "live", label: fixture.fixture.status.elapsed ? `${fixture.fixture.status.elapsed}' — En direct` : "En direct" };
+  }
+  if (FINISHED_STATUSES.includes(short)){
+    return { cls: "finished", label: "Terminé" };
+  }
+  if (short === "PST" || short === "CANC" || short === "ABD"){
+    return { cls: "finished", label: "Reporté / annulé" };
+  }
+  return { cls: "scheduled", label: formatDateTime(fixture.fixture.date) };
+}
+
+function extraNote(fixture){
+  const status = fixture.fixture.status.short;
+  const notes = [];
+  if (status === "AET"){
+    notes.push("Après prolongation");
+  }
+  if (status === "PEN"){
+    const p = fixture.score.penalty;
+    if (p && (p.home !== null || p.away !== null)){
+      notes.push(`Tirs au but : ${p.home} - ${p.away}`);
+    } else {
+      notes.push("Terminé aux tirs au but");
+    }
+  }
+  return notes.join(" · ");
+}
+
+function renderTicket(fixture){
+  const home = fixture.teams.home;
+  const away = fixture.teams.away;
+  const goalsHome = fixture.goals.home;
+  const goalsAway = fixture.goals.away;
+  const s = statusInfo(fixture);
+  const note = extraNote(fixture);
+
+  const homeWon = fixture.teams.home.winner === true;
+  const awayWon = fixture.teams.away.winner === true;
+
+  const scoreHome = goalsHome !== null ? goalsHome : "–";
+  const scoreAway = goalsAway !== null ? goalsAway : "–";
+
+  return `
+    <div class="ticket">
+      <div class="ticket-top">
+        <div class="team-row">
+          <div class="team">
+            <img src="${home.logo}" alt="" loading="lazy">
+            <span class="team-name ${homeWon ? 'winner' : ''}">${home.name}</span>
+          </div>
+          <span class="score">${scoreHome}</span>
+        </div>
+        <div class="team-row">
+          <div class="team">
+            <img src="${away.logo}" alt="" loading="lazy">
+            <span class="team-name ${awayWon ? 'winner' : ''}">${away.name}</span>
+          </div>
+          <span class="score">${scoreAway}</span>
+        </div>
+      </div>
+      <div class="divider-dashed"></div>
+      <div class="ticket-bottom">
+        <div class="status-badge ${s.cls}">
+          <span class="dot ${s.cls}"></span>
+          <span>${s.label}</span>
+        </div>
+        <div class="match-meta">${fixture.fixture.venue.city || ''}</div>
+      </div>
+      ${note ? `<div class="extra-note">${note}</div>` : ''}
+    </div>
+  `;
+}
+
+function renderTicker(liveFixtures){
+  const wrap = document.getElementById('ticker-wrap');
+  const ticker = document.getElementById('ticker');
+  if (!liveFixtures.length){
+    wrap.classList.remove('active');
+    ticker.innerHTML = "";
+    return;
+  }
+  wrap.classList.add('active');
+  const items = liveFixtures.map(f => {
+    const elapsed = f.fixture.status.elapsed ? `${f.fixture.status.elapsed}'` : "EN DIRECT";
+    return `<span>⚽ ${f.teams.home.name} ${f.goals.home} - ${f.goals.away} ${f.teams.away.name} (${elapsed})</span>`;
+  }).join("");
+  // dupliqué pour un scroll continu
+  ticker.innerHTML = items + items;
+}
+
+function render(fixtures){
+  const main = document.getElementById('main');
+
+  if (!fixtures.length){
+    main.innerHTML = `<div class="empty-state">Aucun match de phase finale disponible pour le moment.<br>La phase à élimination directe n'a peut-être pas encore commencé.</div>`;
+    renderTicker([]);
+    return;
+  }
+
+  const liveFixtures = fixtures.filter(f => LIVE_STATUSES.includes(f.fixture.status.short));
+  renderTicker(liveFixtures);
+
+  const byRound = {};
+  fixtures.forEach(f => {
+    const round = f.league.round;
+    if (!byRound[round]) byRound[round] = [];
+    byRound[round].push(f);
+  });
+
+  let html = "";
+  STAGE_ORDER.forEach((round, i) => {
+    if (!byRound[round]) return;
+    const matches = byRound[round].sort((a,b) => new Date(a.fixture.date) - new Date(b.fixture.date));
+    html += `
+      <section class="stage">
+        <div class="stage-header">
+          <div class="num">${i+1}</div>
+          <h2>${STAGE_LABELS[round] || round}</h2>
+          <div class="line"></div>
+        </div>
+        <div class="grid">
+          ${matches.map(renderTicket).join("")}
+        </div>
+      </section>
+    `;
+  });
+
+  main.innerHTML = html || `<div class="empty-state">Aucun match de phase finale trouvé.</div>`;
+}
+
+async function fetchFixtures(force = false){
+  const btn = document.getElementById('refreshBtn');
+  const lastUpdateEl = document.getElementById('lastUpdate');
+
+  if (!force){
+    const cached = localStorage.getItem(CACHE_KEY);
+    if (cached){
+      try{
+        const parsed = JSON.parse(cached);
+        if (Date.now() - parsed.timestamp < CACHE_TTL_MS){
+          render(parsed.data);
+          lastUpdateEl.textContent = "Dernière mise à jour : " + new Date(parsed.timestamp).toLocaleTimeString('fr-FR');
+          return;
+        }
+      } catch(e){ /* cache invalide, on continue */ }
+    }
+  }
+
+  btn.disabled = true;
+  btn.textContent = "Chargement…";
+
+  try{
+    const res = await fetch(API_URL);
+    if (!res.ok) throw new Error("Erreur réseau " + res.status);
+    const json = await res.json();
+    const fixtures = json.response || [];
+
+    localStorage.setItem(CACHE_KEY, JSON.stringify({ timestamp: Date.now(), data: fixtures }));
+    render(fixtures);
+    document.getElementById('lastUpdate').textContent = "Dernière mise à jour : " + new Date().toLocaleTimeString('fr-FR');
+  } catch(err){
+    console.error(err);
+    const cached = localStorage.getItem(CACHE_KEY);
+    if (cached){
+      const parsed = JSON.parse(cached);
+      render(parsed.data);
+      document.getElementById('lastUpdate').textContent = "Hors ligne — dernières données du " + new Date(parsed.timestamp).toLocaleTimeString('fr-FR');
+    } else {
+      document.getElementById('main').innerHTML = `<div class="empty-state">Impossible de charger les matchs pour le moment. Vérifie ta clé API ou ta connexion, puis réessaie.</div>`;
+    }
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "↻ Actualiser";
+  }
+}
+
+document.getElementById('refreshBtn').addEventListener('click', () => fetchFixtures(true));
+
+fetchFixtures();
+setInterval(() => fetchFixtures(false), CACHE_TTL_MS);
+</script>
+
+</body>
+</html>
